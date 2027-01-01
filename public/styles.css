@@ -203,14 +203,14 @@ body {
 .calendar-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 20px;
-    margin-bottom: 28px;
+    margin-bottom: 30px;
 }
 
 .calendar-header h1 {
-    font-size: 26px;
-    font-weight: 700;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 /* Date Selectors */
@@ -223,98 +223,90 @@ body {
     transform: scale(1.1);
 }
 
-.week-nav {
-    display: flex;
-    gap: 6px;
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 15px;
 }
 
-.week-nav button {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid var(--glass-border);
-    background: transparent;
-    color: var(--text-primary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.15s ease;
+.weekdays span {
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 14px;
 }
 
-.week-nav button:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-}
-
-.week-nav .material-symbols-outlined {
-    font-size: 20px;
-}
-
-/* A week strip instead of a month grid of equal boxes or a scrolling
-   agenda list — seven focused days at a time, the way a planner app
-   keeps you anchored to the present instead of a wall calendar. */
 .calendar-grid {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 32px;
-    flex: 0 0 auto;
+    gap: 8px;
+    padding-bottom: 20px;
 }
 
-.day-row {
-    background: var(--bg-panel);
+.calendar-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.day-cell {
+    background-color: var(--bg-sidebar);
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 14px 8px;
+    border-radius: 10px;
+    min-height: 70px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    font-size: 0.9rem;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.day-row:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+.day-cell:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-color: var(--text-muted);
 }
 
-.day-row-weekday {
-    color: var(--text-muted);
-    font-size: 12px;
-}
-
-.day-number {
-    font-size: 20px;
-    font-weight: 700;
-    pointer-events: none;
-}
-
-.day-row-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--text-muted);
-}
-
-/* Today reads as an outlined day; the selected day is filled solid —
-   the same two states the rest of the app uses for "marked" vs
-   "chosen," just applied to a pill instead of a tile or a row. */
-.day-row.is-today {
-    border-color: var(--accent);
-}
-
-.day-row.active-day {
+/* Today reads as a stamped square: solid fill, no glow, with a
+   folded-corner mark as the signature. */
+.day-cell.active-day {
+    border: 1px solid var(--accent);
     background-color: var(--accent);
-    border-color: var(--accent);
 }
 
-.day-row.active-day .day-number,
-.day-row.active-day .day-row-weekday {
+.day-cell.active-day::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 10px 10px 0;
+    border-color: transparent var(--bg-main) transparent transparent;
+}
+
+.day-cell.active-day .day-number {
     color: #090a0f;
 }
 
-.day-row.active-day .day-row-dot {
-    background: #090a0f;
+.day-number {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    pointer-events: none;
+}
+
+.empty-cell {
+    background-color: transparent;
+    pointer-events: none;
 }
 
 /* Details Panel */
@@ -958,15 +950,24 @@ h3 {
 }
 
 /* Individual Streak Card */
+/* A header bar (name + clock-in) over a full-width stat row, over
+   chart and heatmap side by side — instead of a narrow info sidebar
+   next to a wide heatmap. Same content, different shape. */
 .streak-card {
     position: relative;
     background: var(--bg-panel);
     border: 1px solid var(--glass-border);
     border-left: 4px solid var(--streak-color, var(--accent));
     border-radius: 14px;
-    padding: 25px 25px 25px 22px;
-    display: flex;
-    gap: 30px;
+    padding: 25px;
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    grid-template-areas:
+        "title clockin"
+        "stats stats"
+        "chart heatmap";
+    column-gap: 30px;
+    row-gap: 18px;
     transition: border-color 0.15s ease;
 }
 
@@ -986,9 +987,9 @@ h3 {
 }
 
 .streak-chart-container {
+    grid-area: chart;
     width: 100%;
     height: 100px;
-    margin-top: 15px;
     position: relative;
     border-top: 1px dashed rgba(255,255,255,0.1);
     padding-top: 15px;
@@ -1016,23 +1017,27 @@ h3 {
     transform: scale(1.1);
 }
 
+/* Dissolved: its children become direct grid items of .streak-card
+   so the header/stats/chart can each land in their own grid area. */
 .streak-info {
-    width: 250px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex-shrink: 0;
+    display: contents;
+}
+
+.streak-title {
+    grid-area: title;
 }
 
 .streak-title h2 {
     font-size: 20px;
     font-weight: 700;
-    margin-bottom: 15px;
 }
 
 /* Clock In Button */
 .clock-in-btn {
+    grid-area: clockin;
+    align-self: start;
     width: 100%;
+    margin-right: 38px;
     padding: 13px;
     border-radius: 10px;
     border: none;
@@ -1044,7 +1049,6 @@ h3 {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    margin-bottom: 20px;
 }
 
 .clock-in-btn:not(.clocked):hover {
@@ -1063,16 +1067,20 @@ h3 {
 }
 
 .daily-questions {
+    grid-area: clockin;
+    align-self: start;
+    margin-right: 38px;
     font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
     background: rgba(255, 255, 255, 0.05);
     padding: 8px 12px;
     border-radius: 8px;
-    margin-bottom: 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    white-space: nowrap;
+    gap: 8px;
     border: 1px solid var(--glass-border);
 }
 
@@ -1081,17 +1089,23 @@ h3 {
     font-weight: 700;
 }
 
-/* Stats HUD */
+/* Stats HUD — a full-width row of compact tiles instead of a
+   narrow stacked list. */
 .streak-stats {
+    grid-area: stats;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex-direction: row;
+    gap: 28px;
+    padding: 16px 0;
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
 }
 
 .stat-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 4px;
     font-size: 14px;
 }
 
@@ -1100,14 +1114,15 @@ h3 {
     align-items: center;
     gap: 6px;
     color: var(--text-muted);
+    font-size: 12px;
 }
 
 .stat-label .material-symbols-outlined {
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .stat-value {
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-primary);
 }
@@ -1121,7 +1136,7 @@ h3 {
 }
 
 .heatmap-wrapper {
-    flex: 1;
+    grid-area: heatmap;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
@@ -1336,12 +1351,20 @@ h3 {
     }
 
     .streak-card {
-        flex-direction: column;
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "clockin"
+            "stats"
+            "chart"
+            "heatmap";
         padding: 20px;
     }
 
-    .streak-info {
-        width: 100%;
+    .clock-in-btn,
+    .daily-questions {
+        align-self: stretch;
+        margin-right: 0;
     }
 
     .heatmap-wrapper {
@@ -1353,23 +1376,6 @@ h3 {
     .streak-month-block {
         scroll-snap-align: center;
     }
-}
-
-/* AI Coach Card Styling */
-.message-card.ai-coach {
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
-    background: rgba(255, 255, 255, 0.08);
-    position: relative;
-    padding-bottom: 30px;
-}
-
-.ai-label {
-    position: absolute;
-    bottom: 10px;
-    right: 15px;
-    font-size: 11px;
-    color: var(--text-muted);
 }
 
 /* Floating AI Bubble */
@@ -1810,21 +1816,17 @@ body.chat-open .ai-bubble-btn {
     }
 
     .calendar-grid {
-        gap: 6px;
-        margin-bottom: 24px;
+        gap: 4px;
+        padding-bottom: 20px;
     }
 
-    .day-row {
-        padding: 10px 2px;
-        gap: 4px;
+    .day-cell {
+        min-height: 44px;
+        padding: 4px;
     }
 
     .day-number {
-        font-size: 16px;
-    }
-
-    .day-row-weekday {
-        font-size: 10px;
+        font-size: 14px;
     }
 
     /* Details Panel (Bottom Sheet) */
@@ -1893,26 +1895,29 @@ body.chat-open .ai-bubble-btn {
     }
 
     .streak-card {
-        flex-direction: column;
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "clockin"
+            "stats"
+            "chart"
+            "heatmap";
         padding: 15px;
-        gap: 15px;
-        width: 100%;
-    }
-
-    .streak-info {
+        row-gap: 15px;
         width: 100%;
     }
 
     .streak-chart-container {
         height: 80px;
-        margin-top: 10px;
     }
 
-    .clock-in-btn {
+    .clock-in-btn,
+    .daily-questions {
         width: 100%;
         height: 48px;
         min-height: 48px;
-        margin-bottom: 15px;
+        align-self: stretch;
+        margin-right: 0;
     }
 
     .streak-stats {
@@ -1921,6 +1926,7 @@ body.chat-open .ai-bubble-btn {
         gap: 3px;
         width: 100%;
         overflow: hidden;
+        padding: 12px 0;
     }
 
     .stat-row {
@@ -2046,47 +2052,57 @@ body.chat-open .ai-bubble-btn {
     font-weight: 700;
 }
 
+.messages-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* A featured coach banner on top of a flat divided feed, not a grid
+   of identical boxed cards. */
 .messages-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 15px;
-    max-width: 1100px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    max-width: 640px;
 }
 
 .message-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 20px;
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid var(--glass-border);
+    border-radius: 0;
+    padding: 18px 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease;
+}
+
+.message-card:last-child {
+    border-bottom: none;
 }
 
 .message-card:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--text-muted);
+    background-color: rgba(255, 255, 255, 0.04);
 }
 
 .message-card h3 {
-    font-size: 16px;
+    font-size: 15px;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 5px;
 }
 
 .message-card p {
     font-size: 14px;
-    color: var(--text-primary);
+    color: var(--text-muted);
     margin-left: 2px;
 }
 
 .message-card.warning {
-    border-left: 4px solid #ff4d4d;
+    border-left-color: #ff4d4d;
 }
 
 .message-card.warning h3 {
@@ -2094,7 +2110,7 @@ body.chat-open .ai-bubble-btn {
 }
 
 .message-card.info {
-    border-left: 4px solid #00E5FF;
+    border-left-color: #00E5FF;
 }
 
 .message-card.info h3 {
@@ -2102,11 +2118,23 @@ body.chat-open .ai-bubble-btn {
 }
 
 .message-card.reminder {
-    border-left: 4px solid var(--accent);
+    border-left-color: var(--accent);
 }
 
 .message-card.reminder h3 {
     color: var(--accent);
+}
+
+.message-card.ai-coach {
+    border: 1px solid var(--text-muted);
+    border-radius: 14px;
+    background: var(--bg-panel);
+    padding: 22px;
+    margin-bottom: 26px;
+}
+
+.message-card.ai-coach p {
+    color: var(--text-primary);
 }
 
 /* Settings View */
@@ -2270,18 +2298,24 @@ body.chat-open .ai-bubble-btn {
     margin-bottom: 10px;
 }
 
+/* One bordered panel per group with divided rows inside, instead of
+   a stack of separately boxed buttons. */
 .settings-menu {
     display: flex;
     flex-direction: column;
-    gap: 8px;
     max-width: 100%;
-}
-
-.settings-menu-item {
     background: var(--bg-panel);
     border: 1px solid var(--glass-border);
     border-radius: 12px;
-    padding: 18px 20px;
+    overflow: hidden;
+}
+
+.settings-menu-item {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--glass-border);
+    border-radius: 0;
+    padding: 16px 20px;
     min-height: 60px;
     display: flex;
     align-items: center;
@@ -2289,12 +2323,15 @@ body.chat-open .ai-bubble-btn {
     color: var(--text-primary);
     font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease;
+}
+
+.settings-menu-item:last-child {
+    border-bottom: none;
 }
 
 .settings-menu-item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: var(--text-muted);
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 .settings-menu-item > .material-symbols-outlined:not(.chevron) {

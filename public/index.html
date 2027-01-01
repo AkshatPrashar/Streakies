@@ -14,7 +14,7 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=24">
+    <link rel="stylesheet" href="/styles.css?v=25">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Using Material Symbols for generic icons -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -78,16 +78,15 @@
         <main class="calendar-view" id="calendarView">
             <header class="calendar-header">
                 <div style="display: flex; align-items: center; gap: 15px;">
-                    <span class="material-symbols-outlined calendar-icon-trigger" id="calendarNavTrigger" title="Jump to today" style="font-size: 32px; color: var(--text-primary);">calendar_month</span>
+                    <span class="material-symbols-outlined calendar-icon-trigger" id="calendarNavTrigger" style="font-size: 36px; color: var(--text-primary);">calendar_month</span>
                     <h1 id="currentMonthYearDisplay" style="margin-bottom: 0;">March 2026</h1>
                 </div>
-                <div class="week-nav">
-                    <button type="button" id="prevWeekBtn" aria-label="Previous week"><span class="material-symbols-outlined">chevron_left</span></button>
-                    <button type="button" id="nextWeekBtn" aria-label="Next week"><span class="material-symbols-outlined">chevron_right</span></button>
-                </div>
             </header>
+            <div class="weekdays">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
             <div class="calendar-grid" id="calendarGrid">
-                <!-- Javascript will populate the current week's days here -->
+                <!-- Javascript will populate days here -->
             </div>
         </main>
 
@@ -140,7 +139,7 @@
         <main class="streaks-view" id="streaksView" style="display: none;">
             <header class="streaks-header">
                 <button id="forgeNewStreakBtn" class="forge-btn">
-                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span> ADD NEW STREAK
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span> Add new streak
                 </button>
             </header>
 
@@ -168,8 +167,7 @@
         <main class="messages-view" id="messagesView" style="display: none;">
             <header class="messages-header">
                 <h1>Smart Messages</h1>
-                <p style="color: var(--text-muted); font-size: 14px; margin-top: 5px;">Your AI-style daily central
-                    intelligence.</p>
+                <p class="messages-subtitle">Your daily coach notes, in one place.</p>
             </header>
             <div id="messagesContainer" class="messages-container">
                 <!-- Message cards will dynamically load here -->
@@ -550,7 +548,7 @@
     </main>
 
     <!-- Bump ?v= on every deploy to defeat the service worker's precache -->
-    <script src="/script.js?v=25"></script>
+    <script src="/script.js?v=26"></script>
 
 
 </body>
