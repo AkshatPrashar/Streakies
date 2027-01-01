@@ -10,6 +10,11 @@ const mailgen = new Mailgen({
   },
 });
 
+// The deployment's env var is named MAIL_EMAIL; MAIL_FROM is kept as the
+// primary name since it's the more conventional one, with MAIL_EMAIL as
+// the fallback so the existing Vercel config keeps working unchanged.
+const MAIL_FROM = process.env.MAIL_FROM || process.env.MAIL_EMAIL;
+
 let transporter = null;
 
 const getTransporter = () => {
@@ -45,7 +50,7 @@ export const sendVerificationEmail = async (email, verificationLink) => {
   });
 
   const mailOptions = {
-    from: process.env.MAIL_FROM,
+    from: MAIL_FROM,
     to: email,
     subject: 'Email Verification - Streakies',
     html: emailBody,
@@ -71,7 +76,7 @@ export const sendForgotPasswordEmail = async (email, resetLink) => {
   });
 
   const mailOptions = {
-    from: process.env.MAIL_FROM,
+    from: MAIL_FROM,
     to: email,
     subject: 'Password Reset - Streakies',
     html: emailBody,
@@ -97,7 +102,7 @@ export const sendLoginNotificationEmail = async (email) => {
   });
 
   const mailOptions = {
-    from: process.env.MAIL_FROM,
+    from: MAIL_FROM,
     to: email,
     subject: 'Login Notification - Streakies',
     html: emailBody,
@@ -115,7 +120,7 @@ export const sendLogoutNotificationEmail = async (email) => {
   });
 
   const mailOptions = {
-    from: process.env.MAIL_FROM,
+    from: MAIL_FROM,
     to: email,
     subject: 'Logout Notification - Streakies',
     html: emailBody,
@@ -127,7 +132,7 @@ export const sendLogoutNotificationEmail = async (email) => {
 // Recipient is the app owner's inbox. Set CONTACT_EMAIL in the deployment
 // environment; falls back to MAIL_FROM if unset.
 export const sendContactEmail = async (userEmail, userName, message) => {
-  const recipient = process.env.CONTACT_EMAIL || process.env.MAIL_FROM;
+  const recipient = process.env.CONTACT_EMAIL || MAIL_FROM;
 
   const emailBody = mailgen.generate({
     body: {
@@ -141,7 +146,7 @@ export const sendContactEmail = async (userEmail, userName, message) => {
   });
 
   const mailOptions = {
-    from: process.env.MAIL_FROM,
+    from: MAIL_FROM,
     to: recipient,
     replyTo: userEmail,
     subject: `[Streakies Contact] Message from ${userName}`,
