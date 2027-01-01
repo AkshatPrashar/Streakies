@@ -157,6 +157,18 @@
 
   .status.error { color: #ff5a5a; }
   .status.success { color: #bced1a; }
+
+  .resend-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: #bced1a;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .resend-link:hover { text-decoration: underline; }
+  .resend-link[disabled] { opacity: 0.6; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -215,6 +227,7 @@
       </div>
 
       <div id="status" class="status"></div>
+      <div id="resendWrap"></div>
     </div>
   </div>
 
@@ -283,6 +296,47 @@
   const forgotSwitch = document.getElementById('forgotSwitch');
   const subtitle = document.getElementById('subtitle');
   const statusEl = document.getElementById('status');
+  const resendWrap = document.getElementById('resendWrap');
+
+  // Shows a "Resend verification email" action under the status message.
+  // Used both when login is blocked on an unverified account and when
+  // signup succeeds but the verification email itself failed to send.
+  function showResendLink(email) {
+    resendWrap.innerHTML = '';
+    const link = document.createElement('a');
+    link.href = '#';
+    link.className = 'resend-link';
+    link.textContent = 'Resend verification email';
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      link.setAttribute('disabled', 'true');
+      link.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/auth/resend-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          statusEl.className = 'status success';
+          statusEl.textContent = data.message || 'Verification email sent. Please check your inbox.';
+          resendWrap.innerHTML = '';
+        } else {
+          statusEl.className = 'status error';
+          statusEl.textContent = data.message || 'Could not resend verification email.';
+          link.removeAttribute('disabled');
+          link.textContent = 'Resend verification email';
+        }
+      } catch (err) {
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Could not reach the server. Please try again later.';
+        link.removeAttribute('disabled');
+        link.textContent = 'Resend verification email';
+      }
+    });
+    resendWrap.appendChild(link);
+  }
 
   function showLogin() {
     loginForm.classList.remove('hidden');
@@ -294,6 +348,7 @@
     subtitle.textContent = 'Log in to continue tracking your streaks.';
     statusEl.textContent = '';
     statusEl.className = 'status';
+    resendWrap.innerHTML = '';
     history.replaceState(null, '', '/login');
   }
 
@@ -307,6 +362,7 @@
     subtitle.textContent = 'Create an account to start building streaks.';
     statusEl.textContent = '';
     statusEl.className = 'status';
+    resendWrap.innerHTML = '';
     history.replaceState(null, '', '/signup');
   }
 
@@ -320,6 +376,7 @@
     subtitle.textContent = "Enter your email and we'll send you a reset link.";
     statusEl.textContent = '';
     statusEl.className = 'status';
+    resendWrap.innerHTML = '';
   }
 
   document.getElementById('showSignup').addEventListener('click', showSignup);
@@ -348,6 +405,7 @@
     btn.textContent = 'Logging in...';
     statusEl.className = 'status';
     statusEl.textContent = '';
+    resendWrap.innerHTML = '';
 
     try {
       const res = await fetch('/api/auth/login', {
@@ -367,6 +425,9 @@
       } else {
         statusEl.className = 'status error';
         statusEl.textContent = data.message || 'Invalid email or password.';
+        if (res.status === 403) {
+          showResendLink(email);
+        }
       }
     } catch (err) {
       statusEl.className = 'status error';
@@ -391,6 +452,7 @@
     btn.textContent = 'Signing up...';
     statusEl.className = 'status';
     statusEl.textContent = '';
+    resendWrap.innerHTML = '';
 
     try {
       const res = await fetch('/api/auth/register', {
@@ -401,10 +463,16 @@
       const data = await res.json();
 
       if (res.ok) {
-        statusEl.className = 'status success';
-        statusEl.textContent = 'Account created! Check your email for a verification link, then log in.';
         signupForm.reset();
-        setTimeout(showLogin, 2000);
+        if (data.data && data.data.emailSent === false) {
+          statusEl.className = 'status error';
+          statusEl.textContent = 'Account created, but the verification email could not be sent.';
+          showResendLink(email);
+        } else {
+          statusEl.className = 'status success';
+          statusEl.textContent = 'Account created! Check your email for a verification link, then log in.';
+          setTimeout(showLogin, 2000);
+        }
       } else {
         statusEl.className = 'status error';
         statusEl.textContent = data.message || 'Could not create account.';
