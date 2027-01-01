@@ -242,7 +242,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         return appData.calendarData[dateStr];
     };
 
-    // 2. Render Calendar
+    // 2. Render Calendar — an agenda list of day rows, not a month grid
+    const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
     const renderCalendar = (year, month, append = false) => {
         if (!append) {
             calendarGrid.innerHTML = '';
@@ -250,44 +252,65 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else {
             const monthHeader = document.createElement('div');
             monthHeader.classList.add('month-separator');
-            monthHeader.style.gridColumn = '1 / -1';
-            monthHeader.style.textAlign = 'left';
-            monthHeader.style.padding = '20px 0 10px 10px';
-            monthHeader.style.fontSize = '24px';
-            monthHeader.style.fontWeight = 'bold';
-            monthHeader.style.color = 'var(--text-primary)';
             monthHeader.innerText = `${months[month]} ${year}`;
             calendarGrid.appendChild(monthHeader);
         }
 
-        const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 (Sun) to 6 (Sat)
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        // Offset for Monday start
-        const startingDayIndex = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
-
-        for (let i = 0; i < startingDayIndex; i++) {
-            const emptyCell = document.createElement('div');
-            emptyCell.classList.add('day-cell', 'empty-cell');
-            calendarGrid.appendChild(emptyCell);
-        }
+        const realToday = new Date();
+        const todayStr = `${realToday.getFullYear()}-${String(realToday.getMonth() + 1).padStart(2, '0')}-${String(realToday.getDate()).padStart(2, '0')}`;
 
         for (let day = 1; day <= daysInMonth; day++) {
-            const cell = document.createElement('div');
-            cell.classList.add('day-cell');
-
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            cell.dataset.date = dateStr;
+            const weekday = new Date(year, month, day).getDay();
 
-            const dayNum = document.createElement('div');
+            const row = document.createElement('div');
+            row.classList.add('day-row');
+            row.dataset.date = dateStr;
+
+            const dateBlock = document.createElement('div');
+            dateBlock.classList.add('day-row-date');
+            const dayNum = document.createElement('span');
             dayNum.classList.add('day-number');
             dayNum.textContent = day;
+            const weekdayLabel = document.createElement('span');
+            weekdayLabel.classList.add('day-row-weekday');
+            weekdayLabel.textContent = weekdayNames[weekday];
+            dateBlock.appendChild(dayNum);
+            dateBlock.appendChild(weekdayLabel);
 
-            cell.addEventListener('click', () => selectDay(dateStr));
-            cell.addEventListener('dblclick', () => openDayActions(dateStr));
+            const meta = document.createElement('div');
+            meta.classList.add('day-row-meta');
+            if (dateStr === todayStr) {
+                const todayTag = document.createElement('span');
+                todayTag.classList.add('day-row-today-tag');
+                todayTag.textContent = 'Today';
+                meta.appendChild(todayTag);
+            }
+            const entry = appData.calendarData && appData.calendarData[dateStr];
+            const hasEntry = entry && (
+                (entry.tasks && entry.tasks.length) ||
+                (entry.notes && entry.notes.trim()) ||
+                (entry.timeBlocks && entry.timeBlocks.length)
+            );
+            if (hasEntry) {
+                const dot = document.createElement('span');
+                dot.classList.add('day-row-dot');
+                meta.appendChild(dot);
+            }
 
-            cell.appendChild(dayNum);
-            calendarGrid.appendChild(cell);
+            const chevron = document.createElement('span');
+            chevron.classList.add('material-symbols-outlined', 'day-row-chevron');
+            chevron.textContent = 'chevron_right';
+
+            row.appendChild(dateBlock);
+            row.appendChild(meta);
+            row.appendChild(chevron);
+
+            row.addEventListener('click', () => selectDay(dateStr));
+            row.addEventListener('dblclick', () => openDayActions(dateStr));
+
+            calendarGrid.appendChild(row);
         }
     };
 
@@ -295,8 +318,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const selectDay = (dateStr) => {
         currentSelectedDateStr = dateStr;
 
-        document.querySelectorAll('.day-cell').forEach(c => c.classList.remove('active-day'));
-        const activeCell = document.querySelector(`.day-cell[data-date="${dateStr}"]`);
+        document.querySelectorAll('.day-row').forEach(c => c.classList.remove('active-day'));
+        const activeCell = document.querySelector(`.day-row[data-date="${dateStr}"]`);
         if (activeCell) activeCell.classList.add('active-day');
 
         // Extract date components safely
@@ -794,7 +817,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return (start < block.endTime && end > block.startTime);
             });
             if (hasConflict) {
-                alert("⚠️ This overlaps with another time block!");
+                alert("This overlaps with another time block.");
                 return;
             }
 
@@ -875,7 +898,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             if (hasConflict) {
-                alert("⚠️ This overlaps with another time block!");
+                alert("This overlaps with another time block.");
                 return;
             }
 
@@ -2204,17 +2227,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             
             let text = "";
             if (recent > 120) {
-                text = "🔥 High productivity today!";
+                text = "High productivity today";
             } else if (recent > previous && recent > 30) {
-                text = "📈 You're improving!";
+                text = "You're improving";
             } else if (recent < previous && recent > 0) {
-                text = "📉 Your performance dropped today.";
+                text = "Your performance dropped today";
             } else if (recent === 0 && previous > 0) {
-                text = "⚠️ Try increasing your practice.";
+                text = "Try increasing your practice";
             } else if (recent > 40) {
-                text = "🔥 High productivity today!";
+                text = "High productivity today";
             } else {
-                text = "⚠️ Try increasing your practice.";
+                text = "Try increasing your practice";
             }
             aiSummary.innerText = text;
         } else {
@@ -2228,13 +2251,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             let text = "";
             if (rate > 0.8) {
-                text = "🔥 Momentum is soaring! You've been highly consistent across all habits.";
+                text = "Momentum is soaring — you've been highly consistent across all habits.";
             } else if (rate > 0.4 && recent >= previous) {
-                text = "📈 You're finding your groove. Stay focused.";
+                text = "You're finding your groove. Stay focused.";
             } else if (rate > 0.4 && recent < previous) {
-                text = "⚠️ Your discipline is slipping slightly compared to last week.";
+                text = "Your discipline is slipping slightly compared to last week.";
             } else {
-                text = "⚠️ You're missing several elements recently. Try narrowing your load.";
+                text = "You're missing several elements recently. Try narrowing your load.";
             }
             aiSummary.innerText = text;
         }
@@ -2369,17 +2392,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                             Today: <span>${streak.questionData && streak.questionData[todayStr] ? streak.questionData[todayStr] : 0} questions</span>
                         </div>
                         <button class="clock-in-btn study-btn" style="background: transparent; color: ${streak.color}; border-color: ${streak.color} !important;">
-                            SOLVED +1
+                            Solved +1
                         </button>
                     ` : `
                         <button class="clock-in-btn ${isClockedToday ? 'clocked' : ''}" style="${!isClockedToday ? `background: ${streak.color}; color: #090a0f;` : ''}">
-                            ${isClockedToday ? 'CLOCKED IN' : 'CLOCK IN TODAY'}
+                            ${isClockedToday ? 'Clocked in' : 'Clock in today'}
                         </button>
                     `}
                     <div class="streak-stats">
-                        <div class="stat-row"><span class="stat-label">🔥 Current Streak</span><span class="stat-value count-up" data-target="${stats.currentStreak}">0 Days</span></div>
-                        <div class="stat-row"><span class="stat-label">🏆 Longest</span><span class="stat-value count-up" data-target="${stats.longestStreak}">0 Days</span></div>
-                        <div class="stat-row"><span class="stat-label">⚡ Completion</span><span class="stat-value count-up" data-postfix="%" data-target="${stats.completionRate}">0%</span></div>
+                        <div class="stat-row"><span class="stat-label"><span class="material-symbols-outlined">local_fire_department</span>Current streak</span><span class="stat-value count-up" data-target="${stats.currentStreak}">0 Days</span></div>
+                        <div class="stat-row"><span class="stat-label"><span class="material-symbols-outlined">military_tech</span>Longest</span><span class="stat-value count-up" data-target="${stats.longestStreak}">0 Days</span></div>
+                        <div class="stat-row"><span class="stat-label"><span class="material-symbols-outlined">bolt</span>Completion</span><span class="stat-value count-up" data-postfix="%" data-target="${stats.completionRate}">0%</span></div>
                     </div>
                     <div class="streak-chart-container">
                         <canvas id="chart-${streak.id}"></canvas>
@@ -2727,7 +2750,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         iconSpan.style.color = '#00E5FF';
         iconSpan.textContent = 'auto_awesome';
         h3.appendChild(iconSpan);
-        h3.appendChild(document.createTextNode(' Your Daily Coach ✨'));
+        h3.appendChild(document.createTextNode(' Your Daily Coach'));
         aiCard.appendChild(h3);
 
         const p = document.createElement('p');
