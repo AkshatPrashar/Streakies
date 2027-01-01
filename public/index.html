@@ -5,7 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Multi-Utility Dashboard</title>
-    <link rel="stylesheet" href="/styles.css?v=18">
+    <script>
+        // Apply saved theme before first paint to avoid a flash of the wrong theme.
+        (function () {
+            try {
+                var t = localStorage.getItem('streakies_theme');
+                if (t) document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="/styles.css?v=19">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Using Material Symbols for generic icons -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -187,6 +196,28 @@
                     <span>Invite a Friend</span>
                     <span class="material-symbols-outlined chevron">chevron_right</span>
                 </button>
+            </section>
+
+            <section class="theme-picker">
+                <p class="theme-picker-label">Appearance</p>
+                <div class="theme-swatches" id="themeSwatches">
+                    <button class="theme-swatch" data-theme="dark" aria-label="Dark theme">
+                        <span class="theme-swatch-preview theme-preview-dark"></span>
+                        <span>Dark</span>
+                    </button>
+                    <button class="theme-swatch" data-theme="light" aria-label="Light theme">
+                        <span class="theme-swatch-preview theme-preview-light"></span>
+                        <span>Light</span>
+                    </button>
+                    <button class="theme-swatch" data-theme="dracula" aria-label="Dracula theme">
+                        <span class="theme-swatch-preview theme-preview-dracula"></span>
+                        <span>Dracula</span>
+                    </button>
+                    <button class="theme-swatch" data-theme="neon" aria-label="Neon theme">
+                        <span class="theme-swatch-preview theme-preview-neon"></span>
+                        <span>Neon</span>
+                    </button>
+                </div>
             </section>
         </main>
 
@@ -496,7 +527,7 @@
     </main>
 
     <!-- Bump ?v= on every deploy to defeat the service worker's precache -->
-    <script src="/script.js?v=21"></script>
+    <script src="/script.js?v=22"></script>
 
 
 </body>
