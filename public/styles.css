@@ -14,6 +14,9 @@
     --glow-2: rgba(160, 255, 100, 0.2);
     --glow-3: rgba(180, 255, 100, 0.2);
     --dot-rgb: 255, 255, 255;
+    --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+    --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.28);
+    --shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 
 /* ===== Themes ===== */
@@ -140,17 +143,33 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    position: relative;
+    transition: all 0.25s var(--ease);
 }
 
 .nav-btn:hover {
     background-color: var(--bg-main);
     color: var(--text-primary);
+    transform: translateY(-1px);
 }
 
 .nav-btn.active {
-    background-color: rgba(212, 255, 51, 0.15);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 8%, transparent));
     color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.nav-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
 }
 
 .mobile-peek-handle {
@@ -186,8 +205,9 @@ body {
 }
 
 .calendar-header h1 {
-    font-size: 32px;
-    font-weight: 700;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 /* Date Selectors */
@@ -236,7 +256,7 @@ body {
     background-color: var(--bg-sidebar);
     backdrop-filter: blur(10px);
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
+    border-radius: var(--border-radius-md);
     min-height: 70px;
     padding: 8px;
     display: flex;
@@ -246,25 +266,28 @@ body {
     font-size: 0.9rem;
     cursor: pointer;
     position: relative;
-    transition: all 0.2s;
+    transition: all 0.25s var(--ease);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .day-cell:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     background-color: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: var(--shadow-card);
 }
 
 .day-cell.active-day {
     border: 1px solid var(--accent);
-    box-shadow: 0 0 15px rgba(212, 255, 51, 0.3), inset 0 0 10px rgba(212, 255, 51, 0.1);
-    background-color: rgba(212, 255, 51, 0.05);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent),
+        inset 0 0 12px color-mix(in srgb, var(--accent) 12%, transparent);
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 .day-number {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     margin-bottom: 2px;
     pointer-events: none;
 }
@@ -845,6 +868,18 @@ h3 {
 #forgeNewStreakBtn {
     padding: 14px 26px;
     font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    color: #090a0f;
+    border: none;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+#forgeNewStreakBtn:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .streaks-container {
@@ -857,24 +892,41 @@ h3 {
 /* Individual Streak Card */
 .streak-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-panel);
     backdrop-filter: blur(15px);
     border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 25px;
+    border-radius: var(--border-radius-lg);
+    padding: 26px 25px 25px;
     display: flex;
     gap: 30px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.streak-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+}
+
+.streak-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--streak-color, var(--accent)), transparent);
 }
 
 /* Analytics & Insights */
 .analytics-panel {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-panel);
     backdrop-filter: blur(15px);
     border: 1px solid var(--glass-border);
-    border-radius: 16px;
+    border-radius: var(--border-radius-lg);
     padding: 25px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    box-shadow: var(--shadow-card);
     margin-bottom: 30px;
     width: 100%;
 }
@@ -919,26 +971,34 @@ h3 {
 }
 
 .streak-title h2 {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     margin-bottom: 15px;
 }
 
 /* Clock In Button */
 .clock-in-btn {
     width: 100%;
-    padding: 12px;
-    border-radius: 10px;
+    padding: 13px;
+    border-radius: var(--border-radius-md);
     border: none;
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), filter 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     margin-bottom: 20px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.clock-in-btn:not(.clocked):hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
 }
 
 .clock-in-btn.clocked {
@@ -1139,14 +1199,38 @@ h3 {
     justify-content: center;
 }
 
+@keyframes modalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 .modal-content {
+    position: relative;
     background: var(--bg-panel);
     backdrop-filter: blur(25px);
     border: 1px solid var(--glass-border);
-    border-radius: 20px;
+    border-radius: var(--border-radius-lg);
     padding: 30px;
     width: 400px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: modalPopIn 0.25s var(--ease);
+    overflow: hidden;
+}
+
+.modal-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--timeline-active));
 }
 
 .modal-content input {
@@ -1892,19 +1976,20 @@ body.chat-open .ai-bubble-btn {
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(15px);
     border: 1px solid var(--glass-border);
-    border-radius: 12px;
+    border-radius: var(--border-radius-md);
     padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s ease;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .message-card:hover {
     transform: translateY(-3px);
     background: rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-card);
 }
 
 .message-card h3 {
@@ -2046,18 +2131,26 @@ body.chat-open .ai-bubble-btn {
 }
 
 .primary-btn {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
     color: #090a0f;
     border: none;
     border-radius: var(--border-radius-md);
     padding: 12px 20px;
     font-weight: bold;
     cursor: pointer;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.primary-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .primary-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
 }
 
 .link-btn {
@@ -2104,15 +2197,30 @@ body.chat-open .ai-bubble-btn {
     min-height: 60px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     color: var(--text-primary);
     font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: transform 0.2s var(--ease), background-color 0.2s ease, box-shadow 0.2s var(--ease);
 }
 
 .settings-menu-item:hover {
     background-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.settings-menu-item > .material-symbols-outlined:not(.chevron) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-size: 20px;
+    flex-shrink: 0;
 }
 
 .settings-menu-item .chevron {
