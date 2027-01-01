@@ -1124,6 +1124,34 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // --- Theme switcher ---
+    const THEME_KEY = 'streakies_theme';
+    const themeSwatches = document.querySelectorAll('.theme-swatch');
+
+    const applyTheme = (theme) => {
+        if (theme === 'dark') {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+        themeSwatches.forEach((swatch) => {
+            swatch.classList.toggle('active', swatch.dataset.theme === theme);
+        });
+    };
+
+    if (themeSwatches.length) {
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        applyTheme(savedTheme);
+
+        themeSwatches.forEach((swatch) => {
+            swatch.addEventListener('click', () => {
+                const theme = swatch.dataset.theme;
+                localStorage.setItem(THEME_KEY, theme);
+                applyTheme(theme);
+            });
+        });
+    }
+
     // --- Change Password view + login-style animated dot background ---
     let isPasswordViewVisible = false;
     let pwBgAnimationStarted = false;
