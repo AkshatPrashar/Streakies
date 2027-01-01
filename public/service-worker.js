@@ -1,4 +1,4 @@
-const CACHE = 'streakies-v37';
+const CACHE = 'streakies-v38';
 const ASSETS = [
   '/',
   '/index.html',
