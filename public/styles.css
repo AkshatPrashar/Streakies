@@ -102,7 +102,7 @@ body {
     border-right: 1px solid var(--glass-border);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding: 24px 16px;
 }
 
@@ -137,6 +137,10 @@ body {
     display: flex;
     flex-direction: column;
     gap: 2px;
+}
+
+.nav-items.bottom-items {
+    margin-top: auto;
 }
 
 .nav-btn {
@@ -950,9 +954,11 @@ h3 {
 }
 
 /* Individual Streak Card */
-/* A header bar (name + clock-in) over a full-width stat row, over
-   chart and heatmap side by side — instead of a narrow info sidebar
-   next to a wide heatmap. Same content, different shape. */
+/* A header bar (name + clock-in) over a full-width stat row, over a
+   full-width chart, over a full-width heatmap — instead of a narrow
+   info sidebar next to a wide heatmap. Same content, different shape.
+   Chart and heatmap each get the full card width so the heatmap has
+   room to show its months without clipping. */
 .streak-card {
     position: relative;
     background: var(--bg-panel);
@@ -965,7 +971,8 @@ h3 {
     grid-template-areas:
         "title clockin"
         "stats stats"
-        "chart heatmap";
+        "chart chart"
+        "heatmap heatmap";
     column-gap: 30px;
     row-gap: 18px;
     transition: border-color 0.15s ease;
@@ -1135,18 +1142,31 @@ h3 {
     min-width: 250px;
 }
 
+/* A visible scrollbar on purpose — older months scroll out of view,
+   not out of existence, and this is the only hint that they're
+   still there to scroll back to. */
 .heatmap-wrapper {
     grid-area: heatmap;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
     overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted) transparent;
+    padding-bottom: 10px;
 }
 
 .heatmap-wrapper::-webkit-scrollbar {
-    display: none;
+    height: 6px;
+}
+
+.heatmap-wrapper::-webkit-scrollbar-thumb {
+    background: var(--text-muted);
+    border-radius: 3px;
+}
+
+.heatmap-wrapper::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .streak-month-title {
@@ -2295,7 +2315,9 @@ body.chat-open .ai-bubble-btn {
 .settings-group-label {
     color: var(--text-muted);
     font-size: 13px;
-    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0 0 14px 4px;
 }
 
 /* One bordered panel per group with divided rows inside, instead of
