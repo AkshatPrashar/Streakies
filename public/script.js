@@ -179,9 +179,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         selectedMonth: currentDate.getMonth(), // Automatically fetches local system month
     };
 
-    let currentScrollYear = state.selectedYear;
-    let currentScrollMonth = state.selectedMonth;
-
     // --- DOM Elements ---
     const calendarGrid = document.getElementById('calendarGrid');
     const selectedDateTitle = document.getElementById('selectedDateTitle');
@@ -242,51 +239,59 @@ document.addEventListener('DOMContentLoaded', async () => {
         return appData.calendarData[dateStr];
     };
 
-    // 2. Render Calendar — an agenda list of day rows, not a month grid
+    // 2. Render Calendar — a week strip, not a month grid or a long list.
+    // Seven focused days at a time; Prev/Next move a week, the calendar
+    // icon jumps back to the current week.
     const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-    const renderCalendar = (year, month, append = false) => {
-        if (!append) {
-            calendarGrid.innerHTML = '';
-            monthYearDisplay.innerText = `${months[month]} ${year}`;
-        } else {
-            const monthHeader = document.createElement('div');
-            monthHeader.classList.add('month-separator');
-            monthHeader.innerText = `${months[month]} ${year}`;
-            calendarGrid.appendChild(monthHeader);
+    const getMondayOf = (date) => {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return d;
+    };
+
+    const toDateStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    let weekStripStart = getMondayOf(currentDate);
+
+    const renderCalendar = () => {
+        calendarGrid.innerHTML = '';
+
+        const realToday = new Date();
+        const todayStr = toDateStr(realToday);
+
+        const weekDates = [];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(weekStripStart);
+            d.setDate(d.getDate() + i);
+            weekDates.push(d);
         }
 
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const realToday = new Date();
-        const todayStr = `${realToday.getFullYear()}-${String(realToday.getMonth() + 1).padStart(2, '0')}-${String(realToday.getDate()).padStart(2, '0')}`;
+        // Label the week by its Thursday, ISO-style, so a week that
+        // spans two months still reads as one sensible month/year.
+        monthYearDisplay.innerText = `${months[weekDates[3].getMonth()]} ${weekDates[3].getFullYear()}`;
 
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const weekday = new Date(year, month, day).getDay();
+        weekDates.forEach((d) => {
+            const dateStr = toDateStr(d);
 
             const row = document.createElement('div');
             row.classList.add('day-row');
             row.dataset.date = dateStr;
+            if (dateStr === todayStr) row.classList.add('is-today');
 
-            const dateBlock = document.createElement('div');
-            dateBlock.classList.add('day-row-date');
-            const dayNum = document.createElement('span');
-            dayNum.classList.add('day-number');
-            dayNum.textContent = day;
             const weekdayLabel = document.createElement('span');
             weekdayLabel.classList.add('day-row-weekday');
-            weekdayLabel.textContent = weekdayNames[weekday];
-            dateBlock.appendChild(dayNum);
-            dateBlock.appendChild(weekdayLabel);
+            weekdayLabel.textContent = weekdayNames[d.getDay()];
 
-            const meta = document.createElement('div');
-            meta.classList.add('day-row-meta');
-            if (dateStr === todayStr) {
-                const todayTag = document.createElement('span');
-                todayTag.classList.add('day-row-today-tag');
-                todayTag.textContent = 'Today';
-                meta.appendChild(todayTag);
-            }
+            const dayNum = document.createElement('span');
+            dayNum.classList.add('day-number');
+            dayNum.textContent = d.getDate();
+
+            row.appendChild(weekdayLabel);
+            row.appendChild(dayNum);
+
             const entry = appData.calendarData && appData.calendarData[dateStr];
             const hasEntry = entry && (
                 (entry.tasks && entry.tasks.length) ||
@@ -296,23 +301,39 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (hasEntry) {
                 const dot = document.createElement('span');
                 dot.classList.add('day-row-dot');
-                meta.appendChild(dot);
+                row.appendChild(dot);
             }
-
-            const chevron = document.createElement('span');
-            chevron.classList.add('material-symbols-outlined', 'day-row-chevron');
-            chevron.textContent = 'chevron_right';
-
-            row.appendChild(dateBlock);
-            row.appendChild(meta);
-            row.appendChild(chevron);
 
             row.addEventListener('click', () => selectDay(dateStr));
             row.addEventListener('dblclick', () => openDayActions(dateStr));
 
             calendarGrid.appendChild(row);
+        });
+
+        if (currentSelectedDateStr) {
+            const activeCell = document.querySelector(`.day-row[data-date="${currentSelectedDateStr}"]`);
+            if (activeCell) activeCell.classList.add('active-day');
         }
     };
+
+    const shiftWeek = (delta) => {
+        weekStripStart.setDate(weekStripStart.getDate() + (delta * 7));
+        renderCalendar();
+    };
+
+    const prevWeekBtn = document.getElementById('prevWeekBtn');
+    const nextWeekBtn = document.getElementById('nextWeekBtn');
+    if (prevWeekBtn) prevWeekBtn.addEventListener('click', () => shiftWeek(-1));
+    if (nextWeekBtn) nextWeekBtn.addEventListener('click', () => shiftWeek(1));
+
+    const calendarNavTrigger = document.getElementById('calendarNavTrigger');
+    if (calendarNavTrigger) {
+        calendarNavTrigger.addEventListener('click', () => {
+            weekStripStart = getMondayOf(new Date());
+            renderCalendar();
+            selectDay(toDateStr(new Date()));
+        });
+    }
 
     // 3. Selection and UI updates
     const selectDay = (dateStr) => {
@@ -962,35 +983,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    const sentinel = document.createElement('div');
-    sentinel.id = 'scroll-sentinel';
-    sentinel.style.height = '10px';
-    sentinel.style.gridColumn = '1 / -1';
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                currentScrollMonth++;
-                if (currentScrollMonth > 11) {
-                    currentScrollMonth = 0;
-                    currentScrollYear++;
-                }
-
-                observer.unobserve(sentinel);
-                if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
-
-                renderCalendar(currentScrollYear, currentScrollMonth, true);
-
-                calendarGrid.appendChild(sentinel);
-                observer.observe(sentinel);
-            }
-        });
-    }, {
-        root: calendarGrid,
-        rootMargin: '100px',
-        threshold: 0.1
-    });
-
     addTaskBtn.addEventListener('click', () => {
         if (!currentSelectedDateStr) return;
         const input = document.getElementById('newTaskInput');
@@ -1070,12 +1062,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        renderCalendar(state.selectedYear, state.selectedMonth, false);
-        calendarGrid.appendChild(sentinel);
-        observer.observe(sentinel);
+        renderCalendar();
 
         // Auto-select today's precise local date rather than forcing the 1st
-        const initialDateStr = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
+        const initialDateStr = toDateStr(currentDate);
         selectDay(initialDateStr);
     };
 
