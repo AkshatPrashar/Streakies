@@ -242,23 +242,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 2. Render Calendar — a week strip, not a month grid or a long list.
     let currentScrollYear = state.selectedYear;
     let currentScrollMonth = state.selectedMonth;
+    let topScrollYear = state.selectedYear;
+    let topScrollMonth = state.selectedMonth;
 
-    const renderCalendar = (year, month, append = false) => {
-        if (!append) {
-            calendarGrid.innerHTML = '';
-            monthYearDisplay.innerText = `${months[month]} ${year}`;
-        } else {
-            const monthHeader = document.createElement('div');
-            monthHeader.classList.add('month-separator');
-            monthHeader.style.gridColumn = '1 / -1';
-            monthHeader.style.textAlign = 'left';
-            monthHeader.style.padding = '20px 0 10px 10px';
-            monthHeader.style.fontSize = '24px';
-            monthHeader.style.fontWeight = 'bold';
-            monthHeader.style.color = 'var(--text-primary)';
-            monthHeader.innerText = `${months[month]} ${year}`;
-            calendarGrid.appendChild(monthHeader);
-        }
+    // mode: 'init' clears the grid and renders the starting month;
+    // 'append' adds a future month at the bottom; 'prepend' adds a
+    // past month at the top (scrolling up keeps history instead of
+    // losing it once the next month starts).
+    const renderCalendar = (year, month, mode = 'init') => {
+        const fragment = document.createDocumentFragment();
+
+        const monthHeader = document.createElement('div');
+        monthHeader.classList.add('month-separator');
+        monthHeader.style.gridColumn = '1 / -1';
+        monthHeader.style.textAlign = 'left';
+        monthHeader.style.padding = '20px 0 10px 10px';
+        monthHeader.style.fontSize = '24px';
+        monthHeader.style.fontWeight = 'bold';
+        monthHeader.style.color = 'var(--text-primary)';
+        monthHeader.innerText = `${months[month]} ${year}`;
+        fragment.appendChild(monthHeader);
 
         const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 (Sun) to 6 (Sat)
         const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -269,7 +272,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         for (let i = 0; i < startingDayIndex; i++) {
             const emptyCell = document.createElement('div');
             emptyCell.classList.add('day-cell', 'empty-cell');
-            calendarGrid.appendChild(emptyCell);
+            fragment.appendChild(emptyCell);
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
@@ -287,7 +290,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             cell.addEventListener('dblclick', () => openDayActions(dateStr));
 
             cell.appendChild(dayNum);
-            calendarGrid.appendChild(cell);
+            fragment.appendChild(cell);
+        }
+
+        if (mode === 'init') {
+            calendarGrid.innerHTML = '';
+            monthYearDisplay.innerText = `${months[month]} ${year}`;
+            calendarGrid.appendChild(fragment);
+        } else if (mode === 'append') {
+            calendarGrid.appendChild(fragment);
+        } else if (mode === 'prepend') {
+            const prevScrollHeight = calendarGrid.scrollHeight;
+            const prevScrollTop = calendarGrid.scrollTop;
+            calendarGrid.insertBefore(fragment, calendarGrid.firstChild);
+            // Keep the view anchored on what was already visible instead
+            // of visually jumping once older content is inserted above it.
+            calendarGrid.scrollTop = prevScrollTop + (calendarGrid.scrollHeight - prevScrollHeight);
         }
     };
 
@@ -956,10 +974,42 @@ document.addEventListener('DOMContentLoaded', async () => {
                 observer.unobserve(sentinel);
                 if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
 
-                renderCalendar(currentScrollYear, currentScrollMonth, true);
+                renderCalendar(currentScrollYear, currentScrollMonth, 'append');
 
                 calendarGrid.appendChild(sentinel);
                 observer.observe(sentinel);
+            }
+        });
+    }, {
+        root: calendarGrid,
+        rootMargin: '100px',
+        threshold: 0.1
+    });
+
+    // Mirrors the bottom sentinel, but scrolling up reveals earlier
+    // months instead of later ones — so past months stay reachable
+    // once the current month moves on.
+    const topSentinel = document.createElement('div');
+    topSentinel.id = 'scroll-sentinel-top';
+    topSentinel.style.height = '10px';
+    topSentinel.style.gridColumn = '1 / -1';
+
+    const topObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                topScrollMonth--;
+                if (topScrollMonth < 0) {
+                    topScrollMonth = 11;
+                    topScrollYear--;
+                }
+
+                topObserver.unobserve(topSentinel);
+                if (topSentinel.parentNode) topSentinel.parentNode.removeChild(topSentinel);
+
+                renderCalendar(topScrollYear, topScrollMonth, 'prepend');
+
+                calendarGrid.insertBefore(topSentinel, calendarGrid.firstChild);
+                topObserver.observe(topSentinel);
             }
         });
     }, {
@@ -1047,9 +1097,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        renderCalendar(state.selectedYear, state.selectedMonth, false);
+        renderCalendar(state.selectedYear, state.selectedMonth, 'init');
         calendarGrid.appendChild(sentinel);
         observer.observe(sentinel);
+        calendarGrid.insertBefore(topSentinel, calendarGrid.firstChild);
+        topObserver.observe(topSentinel);
 
         // Auto-select today's precise local date rather than forcing the 1st
         const initialDateStr = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
@@ -1124,7 +1176,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const changeUsernameSuccess = document.getElementById('changeUsernameSuccess');
     const forgotCurrentPasswordFromUsernameBtn = document.getElementById('forgotCurrentPasswordFromUsernameBtn');
 
-    const forgeNewStreakBtn = document.getElementById('forgeNewStreakBtn');
     const forgeModal = document.getElementById('forgeModal');
     const cancelForgeBtn = document.getElementById('cancelForgeBtn');
     const confirmForgeBtn = document.getElementById('confirmForgeBtn');
@@ -2013,12 +2064,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    forgeNewStreakBtn.addEventListener('click', () => {
-        streakNameInput.value = '';
-        forgeModal.style.display = 'flex';
-        streakNameInput.focus();
-    });
-
     cancelForgeBtn.addEventListener('click', () => {
         forgeModal.style.display = 'none';
     });
@@ -2345,6 +2390,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (appData.streaks.length === 0) {
             streaksContainer.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin-top: 50px;">No forging started yet. Begin your journey.</p>';
+            streaksContainer.appendChild(buildAddStreakBtn());
             return;
         }
 
@@ -2640,7 +2686,24 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
+        streaksContainer.appendChild(buildAddStreakBtn());
+
         renderGlobalAnalytics();
+    };
+
+    const buildAddStreakBtn = () => {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.id = 'forgeNewStreakBtn';
+        addBtn.className = 'add-streak-btn';
+        addBtn.innerHTML = '<span class="material-symbols-outlined">add</span>';
+        addBtn.setAttribute('aria-label', 'Add new streak');
+        addBtn.addEventListener('click', () => {
+            streakNameInput.value = '';
+            forgeModal.style.display = 'flex';
+            streakNameInput.focus();
+        });
+        return addBtn;
     };
 
     const generateMessages = () => {
