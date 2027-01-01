@@ -105,11 +105,13 @@ export const register = asyncHandler(async (req, res) => {
 
     const verificationLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${unHashedToken}`;
     console.log('📝 Register: Sending verification email...');
+    let emailSent = true;
     try {
       await sendVerificationEmail(email, verificationLink);
       console.log('📝 Register: Email sent');
     } catch (err) {
       console.error('Email delivery failed:', err.message);
+      emailSent = false;
     }
 
     const accessToken = user.generateAccessToken();
@@ -119,7 +121,13 @@ export const register = asyncHandler(async (req, res) => {
     await RefreshToken.create({ token: refreshToken, userId: user._id, expiresAt });
 
     res.status(201).json(
-      new ApiResponse(201, { accessToken, refreshToken, user: { _id: user._id, email: user.email, username: user.username } }, 'User registered successfully. Check your email for verification link.')
+      new ApiResponse(
+        201,
+        { accessToken, refreshToken, user: { _id: user._id, email: user.email, username: user.username }, emailSent },
+        emailSent
+          ? 'User registered successfully. Check your email for verification link.'
+          : 'User registered, but the verification email could not be sent.'
+      )
     );
   } catch (error) {
     console.error('❌ Register Error:', error);
@@ -157,6 +165,43 @@ export const verifyEmail = asyncHandler(async (req, res) => {
   res.status(200).json(
     new ApiResponse(200, { accessToken, refreshToken, user: { _id: user._id, email: user.email, username: user.username } }, 'Email verified successfully')
   );
+});
+
+// Unlike register/forgotPassword, a send failure here is thrown rather than
+// swallowed: this endpoint's only job is to get a new link out, so if it
+// can't, the user needs to know instead of being told to go check an inbox
+// that's never getting anything.
+export const resendVerificationEmail = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    throw new ApiError(400, 'Email is required');
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  if (user.isEmailVerified) {
+    throw new ApiError(400, 'Email is already verified. Please log in.');
+  }
+
+  const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
+  user.emailVerificationToken = hashedToken;
+  user.emailVerificationExpiry = new Date(tokenExpiry);
+  await user.save();
+
+  const verificationLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${unHashedToken}`;
+
+  try {
+    await sendVerificationEmail(email, verificationLink);
+  } catch (err) {
+    console.error('Resend verification email failed:', err.message);
+    throw new ApiError(502, 'Could not send verification email. Please try again in a few minutes.');
+  }
+
+  res.status(200).json(new ApiResponse(200, null, 'Verification email sent. Please check your inbox.'));
 });
 
 export const login = asyncHandler(async (req, res) => {
