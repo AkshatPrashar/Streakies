@@ -426,6 +426,36 @@ h3 {
     gap: 12px;
 }
 
+.task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.task-delete-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.task-delete-btn .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.task-delete-btn:hover {
+    color: #ff4d4d;
+    background-color: rgba(255, 60, 60, 0.12);
+}
+
 /* Checkbox styling */
 .task-checkbox-wrap {
     display: flex !important;
@@ -724,10 +754,10 @@ h3 {
     margin: 0;
 }
 
-.day-actions-cards {
+.day-hub {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+    gap: 24px;
     align-items: start;
 }
 
@@ -738,6 +768,56 @@ h3 {
     padding: 25px;
     display: flex;
     flex-direction: column;
+}
+
+.day-hub-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.day-hub-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 4px 12px;
+    margin-bottom: -1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-hub-tab .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.day-hub-tab:hover {
+    color: var(--text-primary);
+}
+
+.day-hub-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.day-hub-panel[hidden] {
+    display: none;
+}
+
+.day-hub-notes {
+    min-height: 280px;
+}
+
+.day-hub-notes textarea {
+    flex: 1;
+    min-height: 220px;
 }
 
 .day-actions-card h2 {
@@ -1661,9 +1741,17 @@ body.chat-open .ai-bubble-btn {
         padding-right: 20px;
     }
 
-    .day-actions-cards {
+    .day-hub {
         grid-template-columns: 1fr;
         gap: 20px;
+    }
+
+    .day-hub-notes {
+        min-height: 180px;
+    }
+
+    .day-hub-notes textarea {
+        min-height: 140px;
     }
 
     .calendar-header {

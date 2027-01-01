@@ -14,7 +14,7 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=21">
+    <link rel="stylesheet" href="/styles.css?v=22">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Using Material Symbols for generic icons -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -387,51 +387,57 @@
                 <h1 id="dayActionsDateTitle">Date</h1>
             </header>
             
-            <div class="day-actions-cards">
-                <!-- Quick Task Card -->
-                <div class="day-actions-card">
-                    <h2>
-                        <span class="material-symbols-outlined" style="color: var(--accent);">checklist</span> Quick Task
-                    </h2>
-                    <div class="add-task-container" style="margin-bottom: 20px;">
-                        <input type="text" id="dayActionsTaskInput" placeholder="New task...">
-                        <button class="add-task-btn" id="dayActionsAddTaskBtn">
-                            <span class="material-symbols-outlined">add</span> Add
+            <div class="day-hub">
+                <!-- Main panel: one card, two tabs — Tasks and Plan your day
+                     share the space instead of stacking as separate cards. -->
+                <div class="day-actions-card day-hub-main">
+                    <div class="day-hub-tabs" role="tablist">
+                        <button type="button" class="day-hub-tab active" data-tab="tasks" role="tab" aria-selected="true">
+                            <span class="material-symbols-outlined">checklist</span> Tasks
+                        </button>
+                        <button type="button" class="day-hub-tab" data-tab="timeline" role="tab" aria-selected="false">
+                            <span class="material-symbols-outlined">schedule</span> Plan your day
                         </button>
                     </div>
-                    <div class="tasks-list" id="dayActionsTasksList">
-                        <!-- Tasks dynamically injected -->
-                    </div>
-                </div>
 
-                <!-- Plan Your Day Card -->
-                <div class="day-actions-card">
-                    <h2>
-                        <span class="material-symbols-outlined" style="color: #00E5FF;">schedule</span> Plan Your Day
-                    </h2>
-                    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
-                        <input type="text" id="dayActionsBlockTitleInput" placeholder="Task Title (e.g. Reading)">
-                        <div style="display: flex; gap: 15px;">
-                            <div style="flex: 1;">
-                                <label style="display:block; color: var(--text-muted); font-size: 12px; text-transform: uppercase; margin-bottom: 5px;">Start Time</label>
-                                <input type="time" id="dayActionsBlockStartInput">
-                            </div>
-                            <div style="flex: 1;">
-                                <label style="display:block; color: var(--text-muted); font-size: 12px; text-transform: uppercase; margin-bottom: 5px;">End Time</label>
-                                <input type="time" id="dayActionsBlockEndInput">
-                            </div>
+                    <div class="day-hub-panel" id="dayHubTasksPanel" role="tabpanel">
+                        <div class="add-task-container" style="margin-bottom: 20px;">
+                            <input type="text" id="dayActionsTaskInput" placeholder="New task...">
+                            <button class="add-task-btn" id="dayActionsAddTaskBtn">
+                                <span class="material-symbols-outlined">add</span> Add
+                            </button>
                         </div>
-                        <button id="dayActionsAddBlockBtn" class="plan-btn forge-btn" style="width: 100%; justify-content: center; background: #00E5FF; color: #090a0f; border: none; min-height: 44px;">
-                            Add Block
-                        </button>
+                        <div class="tasks-list" id="dayActionsTasksList">
+                            <!-- Tasks dynamically injected -->
+                        </div>
                     </div>
-                    <div class="timeline-container" id="dayActionsTimelineContainer">
-                        <!-- Time blocks dynamically injected -->
+
+                    <div class="day-hub-panel" id="dayHubTimelinePanel" role="tabpanel" hidden>
+                        <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                            <input type="text" id="dayActionsBlockTitleInput" placeholder="Task Title (e.g. Reading)">
+                            <div style="display: flex; gap: 15px;">
+                                <div style="flex: 1;">
+                                    <label style="display:block; color: var(--text-muted); font-size: 13px; margin-bottom: 5px;">Start time</label>
+                                    <input type="time" id="dayActionsBlockStartInput">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="display:block; color: var(--text-muted); font-size: 13px; margin-bottom: 5px;">End time</label>
+                                    <input type="time" id="dayActionsBlockEndInput">
+                                </div>
+                            </div>
+                            <button id="dayActionsAddBlockBtn" class="plan-btn forge-btn" style="width: 100%; justify-content: center; background: var(--timeline-active); color: #090a0f; border: none; min-height: 44px;">
+                                Add block
+                            </button>
+                        </div>
+                        <div class="timeline-container" id="dayActionsTimelineContainer">
+                            <!-- Time blocks dynamically injected -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- Notes Card -->
-                <div class="day-actions-card notes-section">
+                <!-- Notes stays visible alongside whichever tab is open,
+                     since it's usually referenced while planning. -->
+                <div class="day-actions-card day-hub-notes notes-section">
                     <h2>
                         <span class="material-symbols-outlined" style="color: #FFEA00;">note_alt</span> Notes
                     </h2>
@@ -527,7 +533,7 @@
     </main>
 
     <!-- Bump ?v= on every deploy to defeat the service worker's precache -->
-    <script src="/script.js?v=22"></script>
+    <script src="/script.js?v=23"></script>
 
 
 </body>

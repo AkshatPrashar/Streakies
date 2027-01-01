@@ -332,7 +332,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             taskItem.appendChild(checkmark);
             taskItem.appendChild(taskText);
 
-            tasksList.appendChild(taskItem);
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'task-delete-btn';
+            deleteBtn.setAttribute('aria-label', 'Delete task');
+            deleteBtn.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+            deleteBtn.addEventListener('click', () => deleteTask(index));
+
+            const taskRow = document.createElement('div');
+            taskRow.className = 'task-row';
+            taskRow.appendChild(taskItem);
+            taskRow.appendChild(deleteBtn);
+            tasksList.appendChild(taskRow);
         });
 
         dailyNotes.value = data.notes || '';
@@ -514,6 +525,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
+    const deleteTask = (index) => {
+        if (!currentSelectedDateStr) return;
+        const dateStr = currentSelectedDateStr;
+        const data = getDateData(dateStr);
+        const snapshot = deepClone(data);
+
+        data.tasks.splice(index, 1);
+        refreshDetailsPanel();
+
+        apiFetch(`/api/habits/calendar/${dateStr}`, {
+            method: 'PUT',
+            body: JSON.stringify({ tasks: data.tasks, notes: data.notes, timeBlocks: data.timeBlocks })
+        }).then(serverResponse => {
+            appData.calendarData[dateStr] = { tasks: serverResponse.tasks, notes: serverResponse.notes, timeBlocks: serverResponse.timeBlocks };
+            refreshDetailsPanel();
+        }).catch(err => {
+            appData.calendarData[dateStr] = snapshot;
+            refreshDetailsPanel();
+            console.error('Failed to delete task:', err);
+        });
+    };
+
     // 4. Events
     const openDayActions = (dateStr) => {
         dayActionsSelectedDateStr = dateStr;
@@ -533,6 +566,26 @@ document.addEventListener('DOMContentLoaded', async () => {
             calendarView.style.display = 'flex';
         });
     }
+
+    // Tasks / Plan your day tabs inside the day hub
+    const dayHubTabs = document.querySelectorAll('.day-hub-tab');
+    const dayHubPanels = {
+        tasks: document.getElementById('dayHubTasksPanel'),
+        timeline: document.getElementById('dayHubTimelinePanel')
+    };
+    dayHubTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.tab;
+            dayHubTabs.forEach((t) => {
+                const isActive = t === tab;
+                t.classList.toggle('active', isActive);
+                t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+            Object.keys(dayHubPanels).forEach((key) => {
+                if (dayHubPanels[key]) dayHubPanels[key].hidden = key !== target;
+            });
+        });
+    });
 
     const refreshDayActionsCards = () => {
         if (!dayActionsSelectedDateStr) return;
@@ -575,7 +628,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             taskItem.appendChild(checkbox);
             taskItem.appendChild(checkmark);
             taskItem.appendChild(taskText);
-            dayActionsTasksList.appendChild(taskItem);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'task-delete-btn';
+            deleteBtn.setAttribute('aria-label', 'Delete task');
+            deleteBtn.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+            deleteBtn.addEventListener('click', () => {
+                const dateStr = dayActionsSelectedDateStr;
+                const dayData = getDateData(dateStr);
+                const snapshot = deepClone(dayData);
+
+                dayData.tasks.splice(index, 1);
+                refreshDayActionsCards();
+                refreshDetailsPanel();
+
+                apiFetch(`/api/habits/calendar/${dateStr}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ tasks: dayData.tasks, notes: dayData.notes, timeBlocks: dayData.timeBlocks })
+                }).then(serverResponse => {
+                    appData.calendarData[dateStr] = { tasks: serverResponse.tasks, notes: serverResponse.notes, timeBlocks: serverResponse.timeBlocks };
+                    refreshDayActionsCards();
+                    refreshDetailsPanel();
+                }).catch(err => {
+                    appData.calendarData[dateStr] = snapshot;
+                    refreshDayActionsCards();
+                    refreshDetailsPanel();
+                    console.error('Failed to delete task:', err);
+                });
+            });
+
+            const taskRow = document.createElement('div');
+            taskRow.className = 'task-row';
+            taskRow.appendChild(taskItem);
+            taskRow.appendChild(deleteBtn);
+            dayActionsTasksList.appendChild(taskRow);
         });
 
         if (dayActionsNotesInput) {
